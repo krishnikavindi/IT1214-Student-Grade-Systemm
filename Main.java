@@ -1,114 +1,154 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class Main {
+public class GradeManagementSystem {
+    // List to store Student objects dynamically
+    private static ArrayList<Student> studentList = new ArrayList<>();
+    private static Scanner scanner = new Scanner(System.in);
 
-private static ArrayList<Student> studentList = new ArrayList<>();
-private static Scanner scanner = new Scanner(System.in);
+    public static void main(String[] args) {
+        int choice;
 
-public static void main(String[] args) {
-int choice;
+        do {
+            displayMenu();
+            System.out.print("Enter your choice (1-5): ");
+            
+            // Input validation for integer choice
+            while (!scanner.hasNextInt()) {
+                System.out.println("Invalid input. Please enter a number between 1 and 5.");
+                scanner.next(); 
+                displayMenu();
+            }
+            choice = scanner.nextInt();
+            scanner.nextLine(); // Consume newline leftover
 
-do {
-System.out.println("\n--- Student Grade Management System ---");
-System.out.println("1. Add a Student");
-System.out.println("2. Display All Students");
-System.out.println("3. Search for a Student by ID");
-System.out.println("4. Calculate and Display Average Mark");
-System.out.println("5. Exit");
-System.out.print("Enter your choice (1-5): ");
+            System.out.println(); // Formatting space
+            
+            switch (choice) {
+                case 1:
+                    addStudent();
+                    break;
+                case 2:
+                    viewAllStudents();
+                    break;
+                case 3:
+                    searchStudent();
+                    break;
+                case 4:
+                    calculateAverage();
+                    break;
+                case 5:
+                    System.out.println("Exiting System. Thank you!");
+                    break;
+                default:
+                    System.out.println("Invalid choice! Please select a valid option.");
+            }
+            System.out.println(); // Formatting space
+        } while (choice != 5);
+    }
 
-choice = scanner.nextInt();
-scanner.nextLine(); 
+    // Displays the console menu UI
+    private static void displayMenu() {
+        System.out.println("=========================================");
+        System.out.println("    STUDENT GRADE MANAGEMENT SYSTEM      ");
+        System.out.println("=========================================");
+        System.out.println("1. Add New Student Record");
+        System.out.println("2. View All Student Records");
+        System.out.println("3. Search Student by ID");
+        System.out.println("4. Calculate Average Marks");
+        System.out.println("5. Exit");
+        System.out.println("=========================================");
+    }
 
-switch (choice) {
-case 1:
-addStudent();
-break;
-case 2:
-displayAllStudents();
-break;
-case 3:
-searchStudentById();
-break;
-case 4:
-calculateAverageMark();
-break;
-case 5:
-System.out.println("Exiting the program. Thank you!");
-break;
-default:
-System.out.println("Invalid choice! Please enter a number between 1 and 5.");
-}
-} while (choice != 5);
-}
+    // Feature 1: Add a new student record
+    private static void addStudent() {
+        System.out.println("--- Add New Student ---");
+        System.out.print("Enter Student ID: ");
+        String id = scanner.nextLine().trim();
 
-private static void addStudent() {
-System.out.print("Enter Student ID: ");
-String id = scanner.nextLine();
-System.out.print("Enter Student Name: ");
-String name = scanner.nextLine();
-System.out.print("Enter Marks: ");
-double marks = scanner.nextDouble();
+        // Optional check for duplicates
+        for (Student s : studentList) {
+            if (s.getStudentId().equalsIgnoreCase(id)) {
+                System.out.println("Error: A student with this ID already exists.");
+                return;
+            }
+        }
 
-Student newStudent = new Student(id, name, marks);
-studentList.add(newStudent);
-System.out.println("Student added successfully!");
-}
+        System.out.print("Enter Student Name: ");
+        String name = scanner.nextLine().trim();
 
-private static void displayAllStudents() {
-if (studentList.isEmpty()) {
-System.out.println("No student records found!");
-return;
-}
+        System.out.print("Enter Student Marks: ");
+        while (!scanner.hasNextDouble()) {
+            System.out.println("Invalid entry. Marks must be a number.");
+            System.out.print("Enter Student Marks: ");
+            scanner.next();
+        }
+        double marks = scanner.nextDouble();
+        
+        // Validate score range
+        if (marks < 0 || marks > 100) {
+            System.out.println("Error: Marks should be between 0 and 100. Record not saved.");
+            return;
+        }
 
-System.out.println("\n--- All Student Records ---");
-System.out.printf("%-15s %-20s %-10s\n", "Student ID", "Name", "Marks");
-System.out.println("------------------------------------------------");
-for (Student s : studentList) {
-System.out.printf("%-15s %-20s %-10.2f\n", s.getStudentId(), s.getStudentName(), s.getMarks());
-}
-}
+        // Instantiating object and adding to array list
+        studentList.add(new Student(id, name, marks));
+        System.out.println("Student record added successfully!");
+    }
 
-private static void searchStudentById() {
-if (studentList.isEmpty()) {
-System.out.println("No student records found!");
-return;
-}
+    // Feature 2: View all existing records
+    private static void viewAllStudents() {
+        System.out.println("--- All Student Records ---");
+        if (studentList.isEmpty()) {
+            System.out.println("No records found in the system.");
+            return;
+        }
+        for (Student s : studentList) {
+            System.out.println(s);
+        }
+    }
 
-System.out.print("Enter Student ID to search: ");
-String searchId = scanner.nextLine();
-boolean found = false;
+    // Feature 3: Search for a specific student using ID
+    private static void searchStudent() {
+        System.out.println("--- Search Student ---");
+        if (studentList.isEmpty()) {
+            System.out.println("No records available to search.");
+            return;
+        }
 
-for (Student s : studentList) {
-if (s.getStudentId().equalsIgnoreCase(searchId)) {
-System.out.println("\nStudent Found:");
-System.out.println("ID: " + s.getStudentId());
-System.out.println("Name: " + s.getStudentName());
-System.out.println("Marks: " + s.getMarks());
-found = true;
-break;
-}
-}
+        System.out.print("Enter Student ID to search: ");
+        String searchId = scanner.nextLine().trim();
+        boolean found = false;
 
-if (!found) {
-System.out.println("Student with ID " + searchId + " not found.");
-}
-}
+        for (Student s : studentList) {
+            if (s.getStudentId().equalsIgnoreCase(searchId)) {
+                System.out.println("\nRecord Found:");
+                System.out.println(s);
+                found = true;
+                break;
+            }
+        }
 
-private static void calculateAverageMark() {
-if (studentList.isEmpty()) {
-System.out.println("No student records to calculate average!");
-return;
-}
+        if (!found) {
+            System.out.println("Student with ID '" + searchId + "' not found.");
+        }
+    }
 
-double totalMarks = 0;
-for (Student s : studentList) {
-totalMarks += s.getMarks();
-}
+    // Feature 4: Calculate system wide average marks
+    private static void calculateAverage() {
+        System.out.println("--- System Class Average ---");
+        if (studentList.isEmpty()) {
+            System.out.println("No student records available to compute an average.");
+            return;
+        }
 
-double average = totalMarks / studentList.size();
-System.out.printf("\nTotal Students: %d\n", studentList.size());
-System.out.printf("Average Mark: %.2f\n", average);
-}
+        double totalMarks = 0;
+        for (Student s : studentList) {
+            totalMarks += s.getMarks();
+        }
+
+        double average = totalMarks / studentList.size();
+        System.out.printf("Total Students: %d\n", studentList.size());
+        System.out.printf("Class Average Marks: %.2f\n", average);
+    }
 }
